@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeMoreFab Christmas Countdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aleo:wght@400;600;700;800&family=Jua&family=Covered+By+Your+Grace&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --peach:#FFD483; --red:#FE4D02; --orange:#EF8247; --yellow:#FF9416; --gold:#F0B913;
+    --ink:#5a2a10; --card:rgba(255,250,240,.82); --green:#2f8f4e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--peach)}
+  body{font-family:'Aleo',Georgia,serif;color:var(--ink)}
+  #snow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;z-index:1}
+
+  /* fairy lights */
+  .lights{position:absolute;top:0;left:0;right:0;height:40px;display:flex;justify-content:space-between;padding:0 18px}
+  .lights::before{content:"";position:absolute;left:0;right:0;top:6px;height:18px;border-bottom:2px solid rgba(90,42,16,.35);border-radius:0 0 50% 50%/0 0 100% 100%}
+  .bulb{position:relative;top:14px;width:12px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:twinkle 3s ease-in-out infinite}
+  .bulb::before{content:"";position:absolute;top:-5px;left:3px;width:6px;height:6px;background:#7a4a2a;border-radius:2px}
+  @keyframes twinkle{0%,100%{opacity:1;filter:drop-shadow(0 0 6px currentColor)}50%{opacity:.55;filter:none}}
+
+  header{position:absolute;top:44px;left:40px;right:40px;height:118px;display:flex;align-items:center;gap:30px}
+  .logo{height:92px;width:auto}
+  .logo-text{font-family:'Jua';font-size:54px;color:var(--red);display:none}
+  .titles{flex:1}
+  .titles h1{font-family:'Jua';font-weight:400;font-size:66px;line-height:1;color:var(--red);letter-spacing:.5px}
+  .titles h1 span{color:var(--green)}
+  .titles p{font-size:22px;font-weight:600;margin-top:6px;opacity:.85}
+  .today-card{background:var(--red);color:#fff;border-radius:22px;padding:12px 26px;text-align:center;box-shadow:0 6px 0 rgba(90,42,16,.18);min-width:300px}
+  .today-card .lbl{font-size:16px;letter-spacing:3px;text-transform:uppercase;opacity:.9;font-weight:700}
+  .today-card .d{font-family:'Jua';font-size:38px;line-height:1.1}
+  .sleeps{background:#fff;color:var(--red);border-radius:22px;padding:10px 22px;text-align:center;box-shadow:0 6px 0 rgba(90,42,16,.18)}
+  .sleeps b{display:block;font-family:'Jua';font-size:56px;line-height:1;font-weight:400}
+  .sleeps span{font-size:16px;font-weight:700;letter-spacing:1px}
+
+  /* calendar */
+  #cal{position:absolute;top:170px;left:36px;width:1418px;bottom:56px;display:flex;flex-direction:column;gap:10px}
+  .dow{display:grid;grid-template-columns:var(--cols);gap:10px;padding-left:0}
+  .dow div{font-family:'Jua';font-size:20px;text-align:center;color:var(--ink);opacity:.8}
+  .week{flex:1 1 0;min-height:0;display:grid;grid-template-columns:var(--cols);grid-template-rows:1fr;gap:10px;position:relative}
+  .day{grid-row:1;background:var(--card);border-radius:18px;padding:10px 10px;position:relative;overflow:hidden;
+       border:3px solid transparent;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 0 rgba(90,42,16,.08)}
+  .day.weekend{background:rgba(255,250,240,.6)}
+  .day .num{font-family:'Jua';font-size:30px;line-height:1;display:flex;align-items:baseline;gap:6px}
+  .day .num small{font-size:16px;opacity:.7}
+  .day.past{opacity:.38;filter:saturate(.4)}
+  .day.today{border-color:var(--red);background:#fff;box-shadow:0 0 0 6px rgba(254,77,2,.25),0 8px 22px rgba(254,77,2,.35);animation:pulse 2.4s ease-in-out infinite;z-index:1}
+  .day.today .num{color:var(--red)}
+  .day.today::after{content:"TODAY";position:absolute;top:10px;right:-34px;background:var(--red);color:#fff;font-weight:800;font-size:13px;letter-spacing:2px;padding:4px 40px;transform:rotate(35deg)}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 6px rgba(254,77,2,.25),0 8px 22px rgba(254,77,2,.35)}50%{box-shadow:0 0 0 12px rgba(254,77,2,.12),0 8px 26px rgba(254,77,2,.45)}}
+  .day.xmas{background:linear-gradient(135deg,#FE4D02,#EF8247);color:#fff}
+  .day.xmas .num{color:#fff}
+  .day.after{opacity:.45}
+
+  .chip{font-size:17px;font-weight:700;line-height:1.18;display:flex;gap:6px;align-items:flex-start}
+  .chip .ic{font-size:19px;line-height:1.1;flex:none}
+  .chip .t{display:block;font-weight:600;font-size:14px;opacity:.75}
+  .chip.hero{background:var(--red);color:#fff;border-radius:12px;padding:6px 9px;font-size:18px}
+  .chip.hero .t{opacity:.9}
+  .chip.away{color:#8a3a12;font-style:italic}
+  .flag{font-size:16px;font-weight:800;color:var(--red);border:2px dashed var(--red);border-radius:10px;padding:4px 7px;line-height:1.15;background:rgba(254,77,2,.06)}
+  .flag.done{color:var(--green);border-color:var(--green);text-decoration:line-through}
+
+  .day.tight{gap:4px;padding-top:8px}
+  .day.tight .num{font-size:25px}
+  .day.tight .chip{font-size:15px}
+  .day.tight .chip.hero{font-size:16px;padding:4px 8px}
+  .day.tight .chip .t{font-size:13px}
+  .day.tight .flag{font-size:14px;padding:2px 6px}
+  .day.tighter .chip,.day.tighter .chip.hero{font-size:13.5px}
+  .day.tighter .flag{font-size:12.5px}
+  .day.tighter .num{font-size:22px}
+  .day.tighter .chip .t{display:inline;margin-left:4px}
+  .band{grid-row:1;align-self:end;height:23px;border-radius:12px;margin:0 6px;z-index:2;font-size:14px;font-weight:800;
+        color:#fff;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;letter-spacing:.3px}
+  .band.gold{background:repeating-linear-gradient(45deg,#F0B913 0 14px,#f5c93e 14px 28px);color:#5a2a10}
+  .band.red{background:repeating-linear-gradient(45deg,#FE4D02 0 14px,#ff6a2b 14px 28px)}
+  .band.orange{background:repeating-linear-gradient(45deg,#EF8247 0 14px,#f39a68 14px 28px)}
+  .band.past{opacity:.4}
+
+  /* side panel */
+  #side{position:absolute;top:170px;right:36px;width:410px;bottom:56px;display:flex;flex-direction:column;gap:14px}
+  .panel{background:var(--card);border-radius:22px;padding:18px 20px;box-shadow:0 4px 0 rgba(90,42,16,.08)}
+  .panel h2{font-family:'Jua';font-weight:400;font-size:30px;color:var(--red);margin-bottom:10px;line-height:1}
+  .next{background:var(--red);color:#fff}
+  .next h2{color:#fff;font-size:22px;letter-spacing:1px}
+  .next .what{font-family:'Jua';font-size:34px;line-height:1.1}
+  .next .when{font-size:20px;font-weight:700;margin-top:4px;opacity:.95}
+  .tasks{flex:1;overflow:hidden}
+  .task{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:2px dotted rgba(90,42,16,.18)}
+  .task:first-of-type{border-top:0}
+  .box{flex:none;width:30px;height:30px;border-radius:9px;border:3px solid var(--orange);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;margin-top:2px}
+  .task.done .box{background:var(--green);border-color:var(--green)}
+  .task.done .tt{text-decoration:line-through;opacity:.55}
+  .tt{font-size:19px;font-weight:800;line-height:1.2}
+  .td{font-size:15px;opacity:.8;margin-top:2px}
+  .due{display:inline-block;margin-top:5px;font-size:14px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--gold);color:#5a2a10}
+  .due.soon{background:var(--yellow);color:#fff}
+  .due.now{background:var(--red);color:#fff;animation:blink 1.6s ease-in-out infinite}
+  .due.late{background:#b3261e;color:#fff}
+  .due.ok{background:var(--green);color:#fff}
+  @keyframes blink{50%{opacity:.6}}
+  .ongoing .tt{font-size:18px}
+  .bar{height:16px;border-radius:8px;background:rgba(90,42,16,.12);margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:8px}
+  .barlbl{font-size:14px;font-weight:700;margin-top:4px}
+
+  footer{position:absolute;left:40px;right:40px;bottom:12px;height:36px;display:flex;align-items:center;justify-content:space-between;font-size:15px;opacity:.75;font-weight:600}
+  footer .slogan{font-family:'Covered By Your Grace',cursive;font-size:30px;color:var(--red);opacity:1}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div id="stage">
+  <div class="lights" id="lights"></div>
+  <header>
+    <img class="logo" id="logo" src="https://bemorefab.co.uk/wp-content/uploads/2025/03/cropped-Bemorefab-CCC-no-background-e1741333407813.png" alt="BeMoreFab" onerror="this.style.display='none';document.getElementById('logoText').style.display='block'">
+    <div class="logo-text" id="logoText">#bemorefab</div>
+    <div class="titles">
+      <h1>Our Christmas Countdown <span>🎄</span></h1>
+      <p>What we're working towards in the office, 30 November to Christmas</p>
+    </div>
+    <div class="today-card"><div class="lbl">Today is</div><div class="d" id="todayTxt"></div></div>
+    <div class="sleeps"><b id="sleeps"></b><span id="sleepsLbl">sleeps till Christmas</span></div>
+  </header>
+
+  <div id="cal"></div>
+
+  <div id="side">
+    <div class="panel next" id="next"></div>
+    <div class="panel tasks" id="tasks"></div>
+    <div class="panel ongoing" id="ongoing"></div>
+  </div>
+
+  <footer><span id="updated"></span><span class="slogan">Have Happy Days</span><span>BeMoreFab Children's Cancer Charity</span></footer>
+</div>
+
+<script>document.write('<script src="data.js?v='+Date.now()+'"><\/script>')</script>
+<script>
+(function(){
+  const B = window.BOARD;
+  const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const FULLDAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const p = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+  const key = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+  const diff = (a,b) => Math.round((b-a)/864e5);
+  const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const fmt = d => DAYS[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()];
+
+  function getToday(){
+    const q = new URLSearchParams(location.search).get("date"); // e.g. ?date=2026-12-05 to preview
+    const t = q ? p(q) : new Date(); t.setHours(0,0,0,0); return t;
+  }
+
+  // fairy lights
+  const L = document.getElementById("lights"), cols=["#FE4D02","#F0B913","#2f8f4e","#FF9416","#fff8e6"];
+  for(let i=0;i<46;i++){ const b=document.createElement("div"); b.className="bulb"; const c=cols[i%cols.length];
+    b.style.background=c; b.style.color=c; b.style.animationDelay=(i%7)*0.4+"s"; L.appendChild(b); }
+
+  function render(){
+    const today = getToday(), start = p(B.firstMonday), xmas = p(B.christmas);
+    const tk = key(today);
+    document.getElementById("todayTxt").textContent = FULLDAYS[today.getDay()]+" "+today.getDate()+" "+MON[today.getMonth()];
+    const sl = diff(today,xmas);
+    document.getElementById("sleeps").textContent = sl>0 ? sl : "🎄";
+    document.getElementById("sleepsLbl").textContent = sl>1 ? "sleeps till Christmas" : sl===1 ? "sleep till Christmas!" : "Merry Christmas!";
+
+    // calendar
+    const cal = document.getElementById("cal");
+    cal.style.setProperty("--cols","1fr 1fr 1fr 1fr 1fr .74fr .74fr");
+    let html = '<div class="dow" style="--cols:1fr 1fr 1fr 1fr 1fr .74fr .74fr">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>"<div>"+d+"</div>").join("")+"</div>";
+    for(let w=0; w<4; w++){
+      const ws = addDays(start, w*7);
+      html += '<div class="week" style="--cols:1fr 1fr 1fr 1fr 1fr .74fr .74fr">';
+      // which bands touch this week
+      const wb = [];
+      B.bands.forEach(b=>{ const f=p(b.from), t=p(b.to); const s=Math.max(0,diff(ws,f)), e=Math.min(6,diff(ws,t));
+        if(e>=0 && s<=6 && s<=e) wb.push({b,s,e,past: t<today}); });
+      for(let i=0;i<7;i++){
+        const d = addDays(ws,i), k=key(d);
+        const cls = ["day"]; if(i>=5) cls.push("weekend");
+        if(d<today) cls.push("past"); if(k===tk) cls.push("today");
+        if(k===B.christmas) cls.push("xmas"); if(d>xmas) cls.push("after");
+        const nb = wb.filter(x=>i>=x.s && i<=x.e).length;
+        let inner = '<div class="num">'+d.getDate()+(d.getDate()===1||(w===0&&i===0)?" <small>"+MON[d.getMonth()]+"</small>":"")+"</div>";
+        if(k===B.christmas) inner += '<div class="chip hero" style="background:#fff;color:#FE4D02"><span class="ic">🎄</span><span>Christmas Day</span></div>';
+        if(key(addDays(xmas,1))===k) inner += '<div class="chip"><span class="ic">🎁</span><span>Boxing Day</span></div>';
+        B.events.filter(e=>e.date===k).forEach(e=>{
+          inner += '<div class="chip '+(e.style||"")+'"><span class="ic">'+esc(e.icon||"•")+'</span><span>'+esc(e.title)+(e.time?'<span class="t">'+esc(e.time)+'</span>':"")+'</span></div>';
+        });
+        B.tasks.filter(t=>t.due===k).forEach(t=>{
+          inner += '<div class="flag'+(t.done?" done":"")+'">'+(t.done?"✓ ":"⚑ ")+esc(t.short||t.title)+'</div>';
+        });
+        html += '<div class="'+cls.join(" ")+'" style="grid-column:'+(i+1)+';padding-bottom:'+(10+nb*27)+'px">'+inner+'</div>';
+      }
+      // stack bands
+      wb.forEach((x,idx)=>{
+        const label = x.b.label + (x.s>0 || p(x.b.from)>=ws ? "" : " (cont.)");
+        html += '<div class="band '+x.b.colour+(x.past?" past":"")+'" style="grid-column:'+(x.s+1)+' / '+(x.e+2)+';margin-bottom:'+(7+idx*27)+'px">'+esc(x.b.icon||"")+"&nbsp; "+esc(label)+'</div>';
+      });
+      html += "</div>";
+    }
+    cal.innerHTML = html;
+    // squeeze busy days so nothing gets cut off
+    const over = el => { const l=el.lastElementChild, pb=parseFloat(el.style.paddingBottom)||10;
+      return l.offsetTop+l.offsetHeight > el.clientHeight-pb+2; };
+    cal.querySelectorAll(".day").forEach(el=>{
+      if(over(el)) el.classList.add("tight");
+      if(over(el)) el.classList.add("tighter");
+    });
+
+    // next up
+    const up = B.events.filter(e=>p(e.date)>=today).sort((a,b)=>p(a.date)-p(b.date))[0];
+    const nx = document.getElementById("next");
+    if(up){ const n=diff(today,p(up.date)); const when = n===0?"TODAY":n===1?"Tomorrow":"In "+n+" days";
+      nx.innerHTML='<h2>NEXT UP</h2><div class="what">'+esc(up.icon||"")+" "+esc(up.title)+'</div><div class="when">'+when+" · "+fmt(p(up.date))+(up.time?" · "+esc(up.time):"")+"</div>";
+    } else nx.innerHTML='<h2>NEXT UP</h2><div class="what">🎄 Christmas!</div>';
+
+    // tasks
+    const ts = B.tasks.slice().sort((a,b)=>(a.done-b.done)||(p(a.due)-p(b.due)));
+    let th = "<h2>⚑ To achieve</h2>";
+    ts.forEach(t=>{
+      const n = diff(today,p(t.due)); let c="", txt="";
+      if(t.done){c="ok";txt="Done!";}
+      else if(n<0){c="late";txt="Overdue · was "+fmt(p(t.due));}
+      else if(n===0){c="now";txt="Due TODAY";}
+      else if(n===1){c="soon";txt="Due tomorrow · "+fmt(p(t.due));}
+      else if(n<=3){c="soon";txt="Due "+fmt(p(t.due))+" · "+n+" days";}
+      else {txt="Due "+fmt(p(t.due))+" · "+n+" days";}
+      th += '<div class="task'+(t.done?" done":"")+'"><div class="box">'+(t.done?"✓":"")+'</div><div><div class="tt">'+esc(t.title)+'</div><div class="td">'+esc(t.detail)+'</div><span class="due '+c+'">'+txt+"</span></div></div>";
+    });
+    document.getElementById("tasks").innerHTML = th;
+
+    // ongoing
+    let oh = "<h2>📦 Also on the go</h2>";
+    B.ongoing.forEach(o=>{
+      oh += '<div class="tt">'+esc(o.title)+'</div><div class="td">'+esc(o.detail)+"</div>";
+      if(o.progress){ const pr=o.progress, pc=Math.min(100,Math.round(pr.now/pr.target*100));
+        oh += '<div class="bar"><i style="width:'+Math.max(pc,1.5)+'%"></i></div><div class="barlbl">'+pr.now.toLocaleString("en-GB")+" / "+pr.target.toLocaleString("en-GB")+" "+esc(pr.label)+(pr.note?" "+esc(pr.note):"")+"</div>"; }
+    });
+    document.getElementById("ongoing").innerHTML = oh;
+
+    const now = new Date();
+    document.getElementById("updated").textContent = "Board refreshed "+String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  }
+
+  // scale the 1920x1080 board to any screen
+  function fit(){ const s=Math.min(innerWidth/1920, innerHeight/1080); const st=document.getElementById("stage");
+    st.style.transform="scale("+s+")"; st.style.left=(innerWidth-1920*s)/2+"px"; st.style.top=(innerHeight-1080*s)/2+"px"; }
+  addEventListener("resize",fit); fit(); render();
+  setInterval(render, 60*1000);                       // roll over to the new day
+  setTimeout(()=>location.reload(), 10*60*1000);      // pick up new items
+
+  // gentle snow
+  const cv=document.getElementById("snow"), cx=cv.getContext("2d"); let W,H,flakes=[];
+  function size(){ W=cv.width=innerWidth; H=cv.height=innerHeight; }
+  size(); addEventListener("resize",size);
+  for(let i=0;i<90;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3.2,v:.25+Math.random()*.6,w:Math.random()*6.28,o:.35+Math.random()*.5});
+  (function tick(){ cx.clearRect(0,0,W,H);
+    for(const f of flakes){ f.y+=f.v; f.w+=.01; f.x+=Math.sin(f.w)*.35;
+      if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}
+      cx.beginPath(); cx.arc(f.x,f.y,f.r,0,6.283); cx.fillStyle="rgba(255,255,255,"+f.o+")"; cx.fill(); }
+    requestAnimationFrame(tick); })();
+})();
+</script>
+</body>
+</html>
