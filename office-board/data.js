@@ -20,6 +20,7 @@ window.BOARD = {
     { date: "2026-12-08", title: "NYD Race Day check-in", time: "10.30am" },
     { date: "2026-12-09", title: "Andy in Watford: cheque presentation", time: "1.30pm", style: "away" },
     { date: "2026-12-09", title: "Trustees' Christmas meal", time: "Evening" },
+    { date: "2026-12-09", title: "Kingswood swabbing", time: "Linda + 1 to attend" },
     { date: "2026-12-10", title: "Anthony Nolan monthly", time: "10.30am" },
     { date: "2026-12-12", title: "12 Days starts!", style: "hero" },
     { date: "2026-12-16", title: "Staff Christmas get-together", time: "From 1pm" },
