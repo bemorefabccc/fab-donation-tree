@@ -13,7 +13,7 @@
     --berry:#9e1b22; --xred:#c4161c; --ink:#4a1d10; --cream:#fffaf0; --holly:#2e7d3c;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:100%;height:100%;overflow:hidden}
+  html,body{width:100%;height:100%;overflow:hidden;cursor:none}
   body{font-family:'Aleo',Georgia,serif;color:var(--ink);
     background:
       radial-gradient(circle at 12% 30%,rgba(255,255,255,.35) 0 60px,transparent 61px),
@@ -165,10 +165,11 @@
 </script>
 <script>document.write('<script src="data.js?v='+Date.now()+'"><\/script>')</script>
 <script>document.write('<script src="hat.js"><\/script>')</script>
+<script src="awake.js"></script>
 <script>
 (function(){
   if(window.FAB_HAT) document.querySelector('.hat').src = window.FAB_HAT;
-  const B = window.BOARD;
+  let B = window.BOARD;
   const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const FULLDAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -264,7 +265,27 @@
 
   render();
   setInterval(render, 60*1000);
-  setTimeout(()=>location.reload(), 10*60*1000);
+
+  // Check for new board items every minute and redraw in place (no blank reload).
+  // Only reload the whole page if the page design itself has changed.
+  let lastData = null, lastPage = null;
+  function poll(){
+    fetch("data.js?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():null).then(t=>{
+      if(!t) return;
+      if(lastData!==null && t!==lastData){ try{ new Function(t)(); B = window.BOARD; render(); }catch(e){} }
+      lastData = t;
+    }).catch(()=>{});
+  }
+  function pollPage(){
+    fetch("index.html?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():null).then(t=>{
+      if(!t) return;
+      if(lastPage!==null && t!==lastPage) location.reload();
+      lastPage = t;
+    }).catch(()=>{});
+  }
+  poll(); pollPage();
+  setInterval(poll, 60*1000);
+  setInterval(pollPage, 5*60*1000);
 
   const cv=document.getElementById("snow"), cx=cv.getContext("2d"); let W,H,flakes=[];
   function size(){ W=cv.width=innerWidth; H=cv.height=innerHeight; }
